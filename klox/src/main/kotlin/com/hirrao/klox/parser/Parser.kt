@@ -349,10 +349,7 @@ class Parser(val tokens: List<Token>) {
         throw error(peek(), message)
     }
 
-    private fun check(type: TokenType): Boolean {
-        if (isAtEnd()) return false
-        return peek().type == type
-    }
+    private fun check(type: TokenType): Boolean = !isAtEnd() && peek().type == type
 
     private fun advance(): Token {
         if (!isAtEnd()) current++
