@@ -19,10 +19,7 @@ import kotlin.system.exitProcess
 object Lox {
     var hadError = false
     var hadRuntimeError = false
-    val interpreter = Interpreter()
-    init {
-        interpreter.initNativeFunctions()
-    }
+    val interpreter = Interpreter().apply { initNativeFunctions() }
 
     fun runFile(path: String) {
         val bytes = Files.readAllBytes(Paths.get(path))
@@ -56,7 +53,7 @@ object Lox {
     }
 
     fun error(token: Token, message: String) =
-        report(token.line, " at '${if (token.type === TokenType.EOF) "end" else token.lexeme}'", message)
+        report(token.line, " at '${if (token.type == TokenType.EOF) "end" else token.lexeme}'", message)
 
     private fun report(line: Int, where: String, message: String) {
         println("[line $line] Error $where: $message")

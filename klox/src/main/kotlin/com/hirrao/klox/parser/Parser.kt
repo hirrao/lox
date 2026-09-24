@@ -14,7 +14,7 @@ class Parser(val tokens: List<Token>) {
     private var current = 0
 
     fun parse(): List<Statements> {
-        val statements: MutableList<Statements> = ArrayList()
+        val statements = mutableListOf<Statements>()
         while (!isAtEnd()) {
             statements.add(declaration())
         }
@@ -61,7 +61,7 @@ class Parser(val tokens: List<Token>) {
             null
         }
         consume(LEFT_BRACE, "Expect '{' before class body.")
-        val methods: MutableList<Statements.Function> = ArrayList()
+        val methods = mutableListOf<Statements.Function>()
         while (!check(RIGHT_BRACE) && !isAtEnd()) {
             methods.add(funDeclaration())
         }
@@ -133,7 +133,7 @@ class Parser(val tokens: List<Token>) {
     }
 
     private fun block(): List<Statements> {
-        val statements: MutableList<Statements> = ArrayList()
+        val statements = mutableListOf<Statements>()
         while (!check(RIGHT_BRACE) && !isAtEnd()) {
             statements.add(declaration())
         }
@@ -273,7 +273,7 @@ class Parser(val tokens: List<Token>) {
     }
 
     private fun finishCall(callee: Expressions): Expressions {
-        val arguments: MutableList<Expressions> = ArrayList()
+        val arguments = mutableListOf<Expressions>()
         if (!check(RIGHT_PAREN)) {
             do {
                 if (arguments.size >= MAX_PARAMETERS) {
@@ -319,7 +319,7 @@ class Parser(val tokens: List<Token>) {
 
     private fun consumeArgs(): List<Token> {
         consume(LEFT_PAREN, "Expect '(' after function name.")
-        val parameters: MutableList<Token> = ArrayList()
+        val parameters = mutableListOf<Token>()
         if (!check(RIGHT_PAREN)) {
             do {
                 if (parameters.size >= 255) {

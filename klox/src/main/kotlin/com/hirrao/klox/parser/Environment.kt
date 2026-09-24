@@ -4,11 +4,12 @@ import com.hirrao.klox.interpreter.LoxRuntimeError
 import com.hirrao.klox.token.Token
 
 class Environment(val enclosing: Environment? = null) {
-    val values = HashMap<String, Any?>()
+    private val values = mutableMapOf<String, Any?>()
 
-    operator fun get(name: Token): Any? = values.getOrElse(name.lexeme) {
-        if (enclosing != null) return enclosing[name]
-        throw LoxRuntimeError(name, "Undefined variable '${name.lexeme}'.")
+    operator fun get(name: Token): Any? = when {
+        name.lexeme in values -> values[name.lexeme]
+        enclosing != null -> enclosing[name]
+        else -> throw LoxRuntimeError(name, "Undefined variable '${name.lexeme}'.")
     }
 
     operator fun get(distance: Int, name: String) = ancestor(distance).values[name]
@@ -32,9 +33,12 @@ class Environment(val enclosing: Environment? = null) {
     }
 
     fun ancestor(distance: Int): Environment {
-        var environment: Environment = this
+        require(distance >= 0) { "Scope distance must be non-negative: $distance" }
+        var environment = this
         repeat(distance) {
-            environment = environment.enclosing!!
+            environment = checkNotNull(environment.enclosing) {
+                "Scope distance $distance exceeds the enclosing environment chain."
+            }
         }
         return environment
     }

@@ -9,7 +9,7 @@ import com.hirrao.klox.token.TokenType.*
 
 class Interpreter {
     val globals = Environment()
-    private val locals: MutableMap<Expressions, Int?> = HashMap()
+    private val locals = mutableMapOf<Expressions, Int>()
 
     fun interpret(statements: List<Statements>) {
         try {
@@ -160,7 +160,8 @@ class Interpreter {
                 return if (distance != null) environment[distance, expr.name.lexeme] else globals[expr.name]
             }
 
-            else -> TODO()
+            is Expressions.Super -> throw LoxRuntimeError(expr.keyword, "'super' is not implemented.")
+            Expressions.None -> error("Cannot evaluate an empty expression.")
         }
     }
 
@@ -174,10 +175,8 @@ class Interpreter {
             }
             is Statements.Class -> {
                 environment.define(statement.name.lexeme, null)
-                val methods: MutableMap<String, LoxFunction> = HashMap()
-                statement.methods.forEach {
-                    val function = LoxFunction(it, environment, it.name.lexeme == "init")
-                    methods[it.name.lexeme] = function
+                val methods = statement.methods.associate { method ->
+                    method.name.lexeme to LoxFunction(method, environment, method.name.lexeme == "init")
                 }
                 val loxClass = LoxClass(statement.name.lexeme, methods)
                 environment[statement.name] = loxClass
@@ -198,7 +197,7 @@ class Interpreter {
                 throw Return(statement.value?.let { evaluate(it, environment) }, statement.keyword)
             }
             is Statements.Var -> {
-                val value = if (statement.initializer != null) evaluate(statement.initializer, environment) else null
+                val value = statement.initializer?.let { evaluate(it, environment) }
                 environment.define(statement.name.lexeme, value)
             }
             is Statements.While -> {
@@ -207,7 +206,7 @@ class Interpreter {
                 }
             }
 
-            else -> TODO()
+            Statements.None -> error("Cannot execute a statement produced by a parse error.")
         }
     }
 

@@ -2,12 +2,9 @@ package com.hirrao.klox.interpreter
 
 import com.hirrao.klox.token.Token
 
-class LoxClass(val name: String, val methods: MutableMap<String, LoxFunction>) : LoxCallable {
+class LoxClass(val name: String, val methods: Map<String, LoxFunction>) : LoxCallable {
     override val arity: Int
-        get() {
-            val initializer = findMethod("init")
-            return initializer?.arity ?: 0
-        }
+        get() = findMethod("init")?.arity ?: 0
     override fun toString() = name
     override fun call(interpreter: Interpreter, arguments: List<Any?>): LoxInstance {
         val instance = LoxInstance(this)
@@ -16,16 +13,16 @@ class LoxClass(val name: String, val methods: MutableMap<String, LoxFunction>) :
         return instance
     }
 
-    fun findMethod(name: String) = methods.getOrDefault(name, null)
+    fun findMethod(name: String) = methods[name]
 }
 
 class LoxInstance(val loxClass: LoxClass) {
-    val field: MutableMap<String, Any?> = HashMap()
+    private val field = mutableMapOf<String, Any?>()
     override fun toString() = "${loxClass.name} instance"
-    operator fun get(name: Token): Any? = field.getOrElse(name.lexeme) {
-        val method = loxClass.findMethod(name.lexeme)
-        if (method != null) return@getOrElse method.bind(this)
-        throw LoxRuntimeError(name, "Undefined property '${name.lexeme}'.")
+    operator fun get(name: Token): Any? {
+        if (name.lexeme in field) return field[name.lexeme]
+        return loxClass.findMethod(name.lexeme)?.bind(this)
+            ?: throw LoxRuntimeError(name, "Undefined property '${name.lexeme}'.")
     }
     operator fun set(name: Token, value: Any?) {
         field[name.lexeme] = value

@@ -50,7 +50,7 @@ class Resolver(val interpreter: Interpreter) {
             is Statements.If -> {
                 resolve(statement.condition)
                 resolve(statement.thenBranch)
-                if (statement.elseBranch != null) resolve(statement.elseBranch)
+                statement.elseBranch?.let(::resolve)
             }
             is Statements.Return -> {
                 if (currentFunction == FunctionType.NONE) {
@@ -59,11 +59,11 @@ class Resolver(val interpreter: Interpreter) {
                 if (currentFunction == FunctionType.INITIALIZER) {
                     Lox.error(statement.keyword, "Can't return a value from an initializer.")
                 }
-                if (statement.value != null) resolve(statement.value)
+                statement.value?.let(::resolve)
             }
             is Statements.Var -> {
                 declare(statement.name)
-                if (statement.initializer != null)resolve(statement.initializer)
+                statement.initializer?.let(::resolve)
                 define(statement.name)
             }
             is Statements.While -> {
@@ -77,7 +77,7 @@ class Resolver(val interpreter: Interpreter) {
     private fun resolve(expression: Expressions) {
         when (expression) {
             is Expressions.AnonymousFunction -> {
-                resolveFunction(expression.params, expression.body, FunctionType.AnonymousFunction)
+                resolveFunction(expression.params, expression.body, FunctionType.ANONYMOUS_FUNCTION)
             }
             is Expressions.Assign -> {
                 resolve(expression.value)
@@ -123,7 +123,7 @@ class Resolver(val interpreter: Interpreter) {
                 resolve(expression.right)
             }
             is Expressions.Variable -> {
-                if (!scopes.isEmpty() &&
+                if (scopes.isNotEmpty() &&
                     scopes.last()[expression.name.lexeme] == false
                 ) {
                     Lox.error(expression.name, "Can't read local variable in its own initializer.")
@@ -135,7 +135,7 @@ class Resolver(val interpreter: Interpreter) {
     }
 
     private fun beginScope() {
-        scopes.addLast(HashMap())
+        scopes.addLast(mutableMapOf())
     }
 
     private fun endScope() {
@@ -175,7 +175,7 @@ class Resolver(val interpreter: Interpreter) {
 
     private enum class FunctionType {
         NONE,
-        AnonymousFunction,
+        ANONYMOUS_FUNCTION,
         FUNCTION,
         INITIALIZER,
         METHOD,

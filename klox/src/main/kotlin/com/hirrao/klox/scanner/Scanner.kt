@@ -6,10 +6,10 @@ import com.hirrao.klox.token.TokenType
 import com.hirrao.klox.token.TokenType.*
 
 class Scanner(val source: String) {
-    val tokens: MutableList<Token> = ArrayList()
-    var start = 0
-    var current = 0
-    var line = 1
+    private val tokens = mutableListOf<Token>()
+    private var start = 0
+    private var current = 0
+    private var line = 1
 
     fun scanTokens(): List<Token> {
         while (!isAtEnd()) {
@@ -74,10 +74,7 @@ class Scanner(val source: String) {
 
     private fun isAtEnd(): Boolean = current >= source.length
 
-    private fun advance(): Char {
-        current++
-        return source[current - 1]
-    }
+    private fun advance(): Char = source[current++]
 
     private fun addToken(type: TokenType, literal: Any? = null) {
         val text = source.substring(start, current)
@@ -92,15 +89,9 @@ class Scanner(val source: String) {
         return true
     }
 
-    private fun peek(): Char {
-        if (isAtEnd()) return '\u0000'
-        return source[current]
-    }
+    private fun peek(): Char = source.getOrNull(current) ?: '\u0000'
 
-    private fun peekNext(): Char {
-        if (current + 1 >= source.length) return '\u0000'
-        return source[current + 1]
-    }
+    private fun peekNext(): Char = source.getOrNull(current + 1) ?: '\u0000'
 
     private fun Char.isAlpha() = this.isLetter() || this == '_'
     private fun Char.isAlphaNumeric() = this.isAlpha() || this.isLetter()
@@ -113,7 +104,13 @@ class Scanner(val source: String) {
             while (peek().isDigit()) advance()
         }
 
-        addToken(NUMBER, source.substring(start, current).toDouble())
+        val text = source.substring(start, current)
+        val value = text.toDoubleOrNull()
+        if (value == null) {
+            Lox.error(line, "Invalid number '$text'.")
+            return
+        }
+        addToken(NUMBER, value)
     }
 
     private fun string() {

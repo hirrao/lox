@@ -11,11 +11,11 @@ object AstPrinter {
         is Expressions.Literal -> expr.value?.toString() ?: "nil"
         is Expressions.Unary -> parenthesize(expr.operator.lexeme, expr.right)
         is Expressions.Ternary -> parenthesize(expr.operator.lexeme, expr.left, expr.medium, expr.right)
-        else -> TODO()
+        else -> throw IllegalArgumentException("Unsupported expression: ${expr::class.simpleName}")
     }
 
     private fun parenthesize(name: String, vararg exprs: Expressions): String =
-        "($name ${exprs.map(::printAst).reduce { acc, expr -> "$acc $expr" }})"
+        "($name ${exprs.joinToString(" ", transform = ::printAst)})"
 }
 
 fun main() {

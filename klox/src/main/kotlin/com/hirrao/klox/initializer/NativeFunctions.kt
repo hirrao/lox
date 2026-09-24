@@ -3,7 +3,6 @@ package com.hirrao.klox.initializer
 import com.hirrao.klox.interpreter.Interpreter
 import com.hirrao.klox.interpreter.LoxCallable
 
-import kotlin.Any
 import kotlin.math.floor
 
 fun Interpreter.defineNativeFunction(name: String, arity: Int, fn: (Interpreter, List<Any?>) -> Any?) =
@@ -15,31 +14,14 @@ fun createNativeFunction(arity: Int, fn: (Interpreter, List<Any?>) -> Any?) = ob
     override fun toString() = "<native fn>"
 }
 
+private fun Any?.formatLoxValue(): String = when (this) {
+    null -> "nil"
+    is Double -> if (floor(this) == this) toInt().toString() else toString()
+    else -> toString()
+}
+
 fun Interpreter.initNativeFunctions() {
-    with(this) {
-        defineNativeFunction(
-            "clock",
-            0,
-        ) { _, _ ->
-            System.currentTimeMillis() / 1000.0
-        }
-        defineNativeFunction("print", 1) { _, args ->
-            print(
-                when (val value = args[0]) {
-                    null -> "nil"
-                    is Double -> if (floor(value) == value) value.toInt().toString() else value.toString()
-                    else -> value.toString()
-                },
-            )
-        }
-        defineNativeFunction("println", 1) { _, args ->
-            println(
-                when (val value = args[0]) {
-                    null -> "nil"
-                    is Double -> if (floor(value) == value) value.toInt().toString() else value.toString()
-                    else -> value.toString()
-                },
-            )
-        }
-    }
+    defineNativeFunction("clock", 0) { _, _ -> System.currentTimeMillis() / 1000.0 }
+    defineNativeFunction("print", 1) { _, args -> print(args[0].formatLoxValue()) }
+    defineNativeFunction("println", 1) { _, args -> println(args[0].formatLoxValue()) }
 }

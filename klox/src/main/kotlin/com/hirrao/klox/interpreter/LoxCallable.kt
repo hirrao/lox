@@ -50,4 +50,4 @@ class LoxAnonymousFunction(val params: List<Token>, val body: List<Statements>, 
     override fun toString() = "<fn>"
 }
 
-data class Return(val value: Any?, val token: Token) : RuntimeException(null, null, false, false)
+class Return(val value: Any?, val token: Token) : RuntimeException(null, null, false, false)
